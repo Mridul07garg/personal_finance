@@ -1,14 +1,14 @@
 /**
  * INTERFACE PROVIDED
- * Interface provided untuk manajemen kategori
+ * Interface provided for category management
  */
 public interface ICategoryManager {
     /**
-     * Menambahkan kategori baru
-     * 
-     * @param name nama kategori
-     * @param type tipe kategori ("INCOME" atau "EXPENSE")
-     * @return ID kategori jika berhasil, -1 jika gagal
+     * Add a new category
+     *
+     * @param name category name
+     * @param type category type ("INCOME" or "EXPENSE")
+     * @return category ID if successful, -1 if failed
      *
      *         pre: name != null && name.length() > 0
      *         pre: type != null && (type.equals("INCOME") ||
@@ -20,27 +20,27 @@ public interface ICategoryManager {
     public int addCategory(String name, String type);
 
     /**
-     * Mendapatkan semua kategori dalam sistem
-     * 
-     * @return array dari semua kategori
+     * Get all categories in the system
+     *
+     * @return array of all categories
      *
      *         post: result != null
      */
     public Category[] getAllCategories();
 
     /**
-     * Memeriksa apakah kategori dengan ID tertentu ada
-     * 
-     * @param categoryId ID kategori
-     * @return true jika kategori ada, false jika tidak
+     * Check if a category with a specific ID exists
+     *
+     * @param categoryId category ID
+     * @return true if the category exists, false otherwise
      */
     public boolean categoryExists(int categoryId);
 
     /**
-     * Mendapatkan informasi kategori berdasarkan ID
-     * 
-     * @param categoryId ID kategori
-     * @return objek Category jika ditemukan, null jika tidak
+     * Get category information by ID
+     *
+     * @param categoryId category ID
+     * @return Category object if found, null if not
      *
      *         pre: categoryExists(categoryId)
      *

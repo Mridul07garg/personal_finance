@@ -1,9 +1,10 @@
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Scanner;
 
 /**
- * Aplikasi utama Personal Finance Tracker
+ * Main Application: Personal Finance Tracker
  */
 public class PersonalFinanceTracker {
     private ICategoryManager categoryManager;
@@ -13,14 +14,14 @@ public class PersonalFinanceTracker {
     private Scanner scanner;
 
     public PersonalFinanceTracker() {
-        // Inisialisasi komponen-komponen
+        // Initialize components
         this.categoryManager = new CategoryManager();
         this.transactionManager = new TransactionManager();
         this.budgetManager = new BudgetManager();
         this.reportGenerator = new ReportGenerator();
         this.scanner = new Scanner(System.in);
 
-        // Melakukan koneksi antar komponen
+        // Connect components
         ((TransactionManager) transactionManager).connectTo(categoryManager);
         ((BudgetManager) budgetManager).connectToCategoryManager(categoryManager);
         ((BudgetManager) budgetManager).connectToTransactionManager(transactionManager);
@@ -29,23 +30,23 @@ public class PersonalFinanceTracker {
     }
 
     /**
-     * Menampilkan menu utama
+     * Display main menu
      */
     public void showMainMenu() {
         boolean exit = false;
 
         while (!exit) {
             System.out.println("\n==== PERSONAL FINANCE TRACKER ====");
-            System.out.println("1. Tambah Transaksi");
-            System.out.println("2. Lihat Semua Transaksi");
-            System.out.println("3. Tambah Kategori");
-            System.out.println("4. Lihat Semua Kategori");
-            System.out.println("5. Tetapkan Anggaran");
-            System.out.println("6. Lihat Penggunaan Anggaran");
-            System.out.println("7. Lihat Laporan Pengeluaran per Kategori");
-            System.out.println("8. Lihat Laporan Pendapatan vs Pengeluaran");
-            System.out.println("0. Keluar");
-            System.out.print("Pilihan Anda: ");
+            System.out.println("1. Add Transaction");
+            System.out.println("2. View All Transactions");
+            System.out.println("3. Add Category");
+            System.out.println("4. View All Categories");
+            System.out.println("5. Set Budget");
+            System.out.println("6. View Budget Usage");
+            System.out.println("7. View Expense Report by Category");
+            System.out.println("8. View Income vs Expense Report");
+            System.out.println("0. Exit");
+            System.out.print("Your Choice: ");
 
             int choice = -1;
             try {
@@ -82,303 +83,305 @@ public class PersonalFinanceTracker {
                     break;
                 case 0:
                     exit = true;
-                    System.out.println("Terima kasih! Sampai jumpa.");
+                    System.out.println("Thank you! Goodbye.");
                     break;
                 default:
-                    System.out.println("Pilihan tidak valid. Silakan coba lagi.");
+                    System.out.println("Invalid choice. Please try again.");
             }
         }
     }
 
     /**
-     * Menambahkan transaksi baru
+     * Add a new transaction
      */
     private void addTransaction() {
-        System.out.println("\n==== TAMBAH TRANSAKSI ====");
+        System.out.println("\n==== ADD TRANSACTION ====");
 
-        // Tampilkan kategori yang tersedia
+        // Show available categories
         viewAllCategories();
 
-        System.out.print("Deskripsi transaksi: ");
+        System.out.print("Transaction description: ");
         String description = scanner.nextLine();
 
-        System.out.print("Jumlah (positif untuk pendapatan, negatif untuk pengeluaran): ");
+        System.out.print("Amount (positive for income, negative for expense): ");
         double amount = 0;
         try {
             amount = scanner.nextDouble();
             scanner.nextLine(); // Consume newline
         } catch (Exception e) {
-            System.out.println("Input tidak valid. Transaksi dibatalkan.");
+            System.out.println("Invalid input. Transaction canceled.");
             scanner.nextLine(); // Consume invalid input
             return;
         }
 
-        System.out.print("ID Kategori: ");
+        System.out.print("Category ID: ");
         int categoryId = 0;
         try {
             categoryId = scanner.nextInt();
             scanner.nextLine(); // Consume newline
         } catch (Exception e) {
-            System.out.println("Input tidak valid. Transaksi dibatalkan.");
+            System.out.println("Invalid input. Transaction canceled.");
             scanner.nextLine(); // Consume invalid input
             return;
         }
 
-        // Gunakan tanggal hari ini sebagai default
+        // Use today's date as default
         String date = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
 
         int result = transactionManager.addTransaction(description, amount, categoryId, date);
 
         if (result > 0) {
-            System.out.println("Transaksi berhasil ditambahkan dengan ID: " + result);
+            System.out.println("Transaction successfully added with ID: " + result);
         } else {
-            System.out.println("Gagal menambahkan transaksi. Pastikan ID kategori valid.");
+            System.out.println("Failed to add transaction. Make sure the category ID is valid.");
         }
     }
 
-    /**
-     * Menampilkan semua transaksi
-     */
-    private void viewAllTransactions() {
-        System.out.println("\n==== SEMUA TRANSAKSI ====");
 
-        Transaction[] transactions = transactionManager.getAllTransactions();
+	/**
+	 * Display all transactions
+	 */
+	private void viewAllTransactions() {
+	    System.out.println("\n==== ALL TRANSACTIONS ====");
 
-        if (transactions.length == 0) {
-            System.out.println("Belum ada transaksi.");
-            return;
-        }
+	    Transaction[] transactions = transactionManager.getAllTransactions();
 
-        for (Transaction t : transactions) {
-            Category category = categoryManager.getCategoryById(t.getCategoryId());
-            String categoryName = (category != null) ? category.getName() : "Kategori tidak diketahui";
+	    if (transactions.length == 0) {
+		System.out.println("No transactions yet.");
+		return;
+	    }
 
-            String amountStr = (t.getAmount() >= 0) ? "+Rp." + String.format("%.0f", t.getAmount())
-                    : "-Rp." + String.format("%.0f", Math.abs(t.getAmount()));
+	    for (Transaction t : transactions) {
+		Category category = categoryManager.getCategoryById(t.getCategoryId());
+		String categoryName = (category != null) ? category.getName() : "Unknown category";
 
-            System.out.println(t.getId() + ". " + t.getDescription() + " (" + categoryName + ") " +
-                    amountStr + " pada " + t.getDate());
-        }
+		String amountStr = (t.getAmount() >= 0) ? "+Rp." + String.format("%.0f", t.getAmount())
+		        : "-Rp." + String.format("%.0f", Math.abs(t.getAmount()));
 
-        System.out.println("\nTotal Pendapatan: Rp." + String.format("%.0f", transactionManager.getTotalIncome()));
-        System.out.println("Total Pengeluaran: Rp." + String.format("%.0f", transactionManager.getTotalExpense()));
-    }
+		System.out.println(t.getId() + ". " + t.getDescription() + " (" + categoryName + ") " +
+		        amountStr + " on " + t.getDate());
+	    }
 
-    /**
-     * Menambahkan kategori baru
-     */
-    private void addCategory() {
-        System.out.println("\n==== TAMBAH KATEGORI ====");
+	    System.out.println("\nTotal Income: Rp." + String.format("%.0f", transactionManager.getTotalIncome()));
+	    System.out.println("Total Expense: Rp." + String.format("%.0f", transactionManager.getTotalExpense()));
+	}
 
-        System.out.print("Nama kategori: ");
-        String name = scanner.nextLine();
+	/**
+	 * Add a new category
+	 */
+	private void addCategory() {
+	    System.out.println("\n==== ADD CATEGORY ====");
 
-        System.out.println("Tipe kategori:");
-        System.out.println("1. INCOME (Pendapatan)");
-        System.out.println("2. EXPENSE (Pengeluaran)");
-        System.out.print("Pilihan Anda (1/2): ");
+	    System.out.print("Category name: ");
+	    String name = scanner.nextLine();
 
-        int typeChoice = 0;
-        try {
-            typeChoice = scanner.nextInt();
-            scanner.nextLine(); // Consume newline
-        } catch (Exception e) {
-            System.out.println("Input tidak valid. Kategori dibatalkan.");
-            scanner.nextLine(); // Consume invalid input
-            return;
-        }
+	    System.out.println("Category type:");
+	    System.out.println("1. INCOME");
+	    System.out.println("2. EXPENSE");
+	    System.out.print("Your choice (1/2): ");
 
-        String type = (typeChoice == 1) ? "INCOME" : "EXPENSE";
+	    int typeChoice = 0;
+	    try {
+		typeChoice = scanner.nextInt();
+		scanner.nextLine(); // Consume newline
+	    } catch (Exception e) {
+		System.out.println("Invalid input. Category creation canceled.");
+		scanner.nextLine(); // Consume invalid input
+		return;
+	    }
 
-        int result = categoryManager.addCategory(name, type);
+	    String type = (typeChoice == 1) ? "INCOME" : "EXPENSE";
 
-        if (result > 0) {
-            System.out.println("Kategori berhasil ditambahkan dengan ID: " + result);
-        } else {
-            System.out.println("Gagal menambahkan kategori. Mungkin nama sudah digunakan.");
-        }
-    }
+	    int result = categoryManager.addCategory(name, type);
 
-    /**
-     * Menampilkan semua kategori
-     */
-    private void viewAllCategories() {
-        System.out.println("\n==== SEMUA KATEGORI ====");
+	    if (result > 0) {
+		System.out.println("Category successfully added with ID: " + result);
+	    } else {
+		System.out.println("Failed to add category. The name might already be used.");
+	    }
+	}
 
-        Category[] categories = categoryManager.getAllCategories();
+	/**
+	 * Display all categories
+	 */
+	private void viewAllCategories() {
+	    System.out.println("\n==== ALL CATEGORIES ====");
 
-        if (categories.length == 0) {
-            System.out.println("Belum ada kategori.");
-            return;
-        }
+	    Category[] categories = categoryManager.getAllCategories();
 
-        System.out.println("ID | Nama Kategori | Tipe");
-        System.out.println("-------------------------");
-        for (Category c : categories) {
-            System.out.println(c.getId() + " | " + c.getName() + " | " + c.getType());
-        }
-    }
+	    if (categories.length == 0) {
+		System.out.println("No categories yet.");
+		return;
+	    }
 
-    /**
-     * Menetapkan anggaran untuk kategori
-     */
-    private void setBudget() {
-        System.out.println("\n==== TETAPKAN ANGGARAN ====");
+	    System.out.println("ID | Category Name | Type");
+	    System.out.println("-------------------------");
+	    for (Category c : categories) {
+		System.out.println(c.getId() + " | " + c.getName() + " | " + c.getType());
+	    }
+	}
 
-        // Tampilkan kategori pengeluaran
-        System.out.println("Kategori Pengeluaran:");
-        Category[] categories = categoryManager.getAllCategories();
-        boolean hasExpenseCategory = false;
+	/**
+	 * Set budget for a category
+	 */
+	private void setBudget() {
+	    System.out.println("\n==== SET BUDGET ====");
 
-        for (Category c : categories) {
-            if (c.getType().equals("EXPENSE")) {
-                System.out.println(c.getId() + ". " + c.getName());
-                hasExpenseCategory = true;
-            }
-        }
+	    // Show expense categories
+	    System.out.println("Expense Categories:");
+	    Category[] categories = categoryManager.getAllCategories();
+	    boolean hasExpenseCategory = false;
 
-        if (!hasExpenseCategory) {
-            System.out.println("Tidak ada kategori pengeluaran.");
-            return;
-        }
+	    for (Category c : categories) {
+		if (c.getType().equals("EXPENSE")) {
+		    System.out.println(c.getId() + ". " + c.getName());
+		    hasExpenseCategory = true;
+		}
+	    }
 
-        System.out.print("ID Kategori: ");
-        int categoryId = 0;
-        try {
-            categoryId = scanner.nextInt();
-            scanner.nextLine(); // Consume newline
-        } catch (Exception e) {
-            System.out.println("Input tidak valid.");
-            scanner.nextLine(); // Consume invalid input
-            return;
-        }
+	    if (!hasExpenseCategory) {
+		System.out.println("No expense categories available.");
+		return;
+	    }
 
-        // Verifikasi kategori
-        Category category = categoryManager.getCategoryById(categoryId);
-        if (category == null || !category.getType().equals("EXPENSE")) {
-            System.out.println("Kategori tidak valid atau bukan kategori pengeluaran.");
-            return;
-        }
+	    System.out.print("Category ID: ");
+	    int categoryId = 0;
+	    try {
+		categoryId = scanner.nextInt();
+		scanner.nextLine(); // Consume newline
+	    } catch (Exception e) {
+		System.out.println("Invalid input.");
+		scanner.nextLine(); // Consume invalid input
+		return;
+	    }
 
-        System.out.print("Jumlah anggaran: Rp.");
-        double amount = 0;
-        try {
-            amount = scanner.nextDouble();
-            scanner.nextLine(); // Consume newline
-        } catch (Exception e) {
-            System.out.println("Input tidak valid.");
-            scanner.nextLine(); // Consume invalid input
-            return;
-        }
+	    // Verify category
+	    Category category = categoryManager.getCategoryById(categoryId);
+	    if (category == null || !category.getType().equals("EXPENSE")) {
+		System.out.println("Invalid category or not an expense category.");
+		return;
+	    }
 
-        // Periode anggaran selalu bulanan untuk kesederhanaan
-        String period = "MONTHLY";
+	    System.out.print("Budget amount: Rp.");
+	    double amount = 0;
+	    try {
+		amount = scanner.nextDouble();
+		scanner.nextLine(); // Consume newline
+	    } catch (Exception e) {
+		System.out.println("Invalid input.");
+		scanner.nextLine(); // Consume invalid input
+		return;
+	    }
 
-        boolean result = budgetManager.setBudget(categoryId, amount, period);
+	    // Budget period is always monthly for simplicity
+	    String period = "MONTHLY";
 
-        if (result) {
-            System.out.println("Anggaran berhasil ditetapkan untuk " + category.getName() + ": Rp." +
-                    String.format("%.0f", amount) + " per bulan.");
-        } else {
-            System.out.println("Gagal menetapkan anggaran.");
-        }
-    }
+	    boolean result = budgetManager.setBudget(categoryId, amount, period);
 
-    /**
-     * Melihat penggunaan anggaran
-     */
-    private void viewBudgetUsage() {
-        System.out.println("\n==== PENGGUNAAN ANGGARAN ====");
+	    if (result) {
+		System.out.println("Budget successfully set for " + category.getName() + ": Rp." +
+		        String.format("%.0f", amount) + " per month.");
+	    } else {
+		System.out.println("Failed to set budget.");
+	    }
+	}
 
-        // Tampilkan kategori pengeluaran yang memiliki anggaran
-        Category[] categories = categoryManager.getAllCategories();
-        boolean hasBudget = false;
+	
+	/**
+	 * View budget usage
+	 */
+	private void viewBudgetUsage() {
+	    System.out.println("\n==== BUDGET USAGE ====");
 
-        System.out.println("Kategori | Anggaran | Penggunaan | Persentase");
-        System.out.println("-------------------------------------------");
+	    // Display expense categories that have a budget
+	    Category[] categories = categoryManager.getAllCategories();
+	    boolean hasBudget = false;
 
-        for (Category c : categories) {
-            if (c.getType().equals("EXPENSE")) {
-                double budget = budgetManager.getBudgetForCategory(c.getId());
-                if (budget > 0) {
-                    double usagePercentage = budgetManager.getBudgetUsagePercentage(c.getId());
-                    double usage = (usagePercentage / 100) * budget;
+	    System.out.println("Category | Budget | Usage | Percentage");
+	    System.out.println("-------------------------------------------");
 
-                    System.out.println(c.getName() + " | Rp." + String.format("%.0f", budget) +
-                            " | Rp." + String.format("%.0f", usage) +
-                            " | " + String.format("%.1f", usagePercentage) + "%");
-                    hasBudget = true;
-                }
-            }
-        }
+	    for (Category c : categories) {
+		if (c.getType().equals("EXPENSE")) {
+		    double budget = budgetManager.getBudgetForCategory(c.getId());
+		    if (budget > 0) {
+		        double usagePercentage = budgetManager.getBudgetUsagePercentage(c.getId());
+		        double usage = (usagePercentage / 100) * budget;
 
-        if (!hasBudget) {
-            System.out.println("Belum ada anggaran yang ditetapkan.");
-        }
-    }
+		        System.out.println(c.getName() + " | Rp." + String.format("%.0f", budget) +
+		                " | Rp." + String.format("%.0f", usage) +
+		                " | " + String.format("%.1f", usagePercentage) + "%");
+		        hasBudget = true;
+		    }
+		}
+	    }
 
-    /**
-     * Membuat laporan pengeluaran per kategori
-     */
-    private void generateExpenseReport() {
-        System.out.println("\n==== LAPORAN PENGELUARAN PER KATEGORI ====");
+	    if (!hasBudget) {
+		System.out.println("No budgets have been set yet.");
+	    }
+	}
 
-        String startDate = promptForDate("Tanggal awal (yyyy-MM-dd) atau tekan enter untuk bulan ini: ");
-        String endDate = promptForDate("Tanggal akhir (yyyy-MM-dd) atau tekan enter untuk hari ini: ");
+	/**
+	 * Generate expense report by category
+	 */
+	private void generateExpenseReport() {
+	    System.out.println("\n==== EXPENSE REPORT BY CATEGORY ====");
 
-        String report = reportGenerator.generateExpenseReportByCategory(startDate, endDate);
-        System.out.println("\n" + report);
-    }
+	    String startDate = promptForDate("Start date (yyyy-MM-dd) or press enter for this month: ");
+	    String endDate = promptForDate("End date (yyyy-MM-dd) or press enter for today: ");
 
-    /**
-     * Membuat laporan pendapatan vs pengeluaran
-     */
-    private void generateIncomeVsExpenseReport() {
-        System.out.println("\n==== LAPORAN PENDAPATAN VS PENGELUARAN ====");
+	    String report = reportGenerator.generateExpenseReportByCategory(startDate, endDate);
+	    System.out.println("\n" + report);
+	}
 
-        String startDate = promptForDate("Tanggal awal (yyyy-MM-dd) atau tekan enter untuk bulan ini: ");
-        String endDate = promptForDate("Tanggal akhir (yyyy-MM-dd) atau tekan enter untuk hari ini: ");
+	/**
+	 * Generate income vs expense report
+	 */
+	private void generateIncomeVsExpenseReport() {
+	    System.out.println("\n==== INCOME VS EXPENSE REPORT ====");
 
-        String report = reportGenerator.generateIncomeVsExpenseReport(startDate, endDate);
-        System.out.println("\n" + report);
-    }
+	    String startDate = promptForDate("Start date (yyyy-MM-dd) or press enter for this month: ");
+	    String endDate = promptForDate("End date (yyyy-MM-dd) or press enter for today: ");
 
-    /**
-     * Meminta input tanggal dengan nilai default
-     */
-    private String promptForDate(String message) {
-        System.out.print(message);
-        String input = scanner.nextLine().trim();
+	    String report = reportGenerator.generateIncomeVsExpenseReport(startDate, endDate);
+	    System.out.println("\n" + report);
+	}
 
-        if (input.isEmpty()) {
-            if (message.contains("awal")) {
-                // Default untuk tanggal awal: awal bulan ini
-                return LocalDate.now().withDayOfMonth(1).format(DateTimeFormatter.ISO_LOCAL_DATE);
-            } else {
-                // Default untuk tanggal akhir: hari ini
-                return LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
-            }
-        }
+	/**
+	 * Prompt for a date with default values
+	 */
+	private String promptForDate(String message) {
+	    System.out.print(message);
+	    String input = scanner.nextLine().trim();
 
-        // Validasi format tanggal
-        try {
-            LocalDate.parse(input);
-            return input;
-        } catch (Exception e) {
-            System.out.println("Format tanggal tidak valid. Menggunakan tanggal default.");
-            if (message.contains("awal")) {
-                return LocalDate.now().withDayOfMonth(1).format(DateTimeFormatter.ISO_LOCAL_DATE);
-            } else {
-                return LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
-            }
-        }
-    }
+	    if (input.isEmpty()) {
+		if (message.contains("Start")) {
+		    // Default for start date: the start of this month
+		    return LocalDate.now().withDayOfMonth(1).format(DateTimeFormatter.ISO_LOCAL_DATE);
+		} else {
+		    // Default for end date: today
+		    return LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
+		}
+	    }
 
-    /**
-     * Entry point aplikasi
-     */
-    public static void main(String[] args) {
-        PersonalFinanceTracker app = new PersonalFinanceTracker();
-        app.showMainMenu();
-    }
+	    // Validate date format
+	    try {
+		LocalDate.parse(input);
+		return input;
+	    } catch (Exception e) {
+		System.out.println("Invalid date format. Using default date.");
+		if (message.contains("Start")) {
+		    return LocalDate.now().withDayOfMonth(1).format(DateTimeFormatter.ISO_LOCAL_DATE);
+		} else {
+		    return LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
+		}
+	    }
+	}
+
+	/**
+	 * Application entry point
+	 */
+	public static void main(String[] args) {
+	    PersonalFinanceTracker app = new PersonalFinanceTracker();
+	    app.showMainMenu();
+	}
 }

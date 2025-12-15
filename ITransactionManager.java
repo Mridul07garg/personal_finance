@@ -1,57 +1,57 @@
 /**
  * INTERFACE PROVIDED
- * Interface provided untuk manajemen transaksi keuangan
+ * Interface provided for financial transaction management
  */
 public interface ITransactionManager {
     /**
-     * Menambahkan transaksi baru ke sistem
-     * @param description deskripsi transaksi
-     * @param amount jumlah uang (positif untuk pemasukan, negatif untuk pengeluaran)
-     * @param categoryId id kategori transaksi
-     * @param date tanggal transaksi dalam format "yyyy-MM-dd"
-     * @return ID transaksi jika berhasil, -1 jika gagal
+     * Add a new transaction to the system
+     * @param description transaction description
+     * @param amount amount of money (positive for income, negative for expense)
+     * @param categoryId transaction category ID
+     * @param date transaction date in format "yyyy-MM-dd"
+     * @return transaction ID if successful, -1 if failed
      *
      * pre: description != null
      * pre: date != null && isValidDate(date)
-     * pre: categoryExists(categoryId) // REQUIRED dari ICategoryManager
+     * pre: categoryExists(categoryId) // REQUIRED from ICategoryManager
      *
      * post: result > 0 => transactionExists(result)
      */
     public int addTransaction(String description, double amount, int categoryId, String date);
 
     /**
-     * Mendapatkan semua transaksi dalam sistem
-     * @return array dari semua transaksi
+     * Get all transactions in the system
+     * @return array of all transactions
      *
      * post: result != null
      */
     public Transaction[] getAllTransactions();
 
     /**
-     * Mendapatkan transaksi berdasarkan rentang tanggal
-     * @param startDate tanggal awal dalam format "yyyy-MM-dd"
-     * @param endDate tanggal akhir dalam format "yyyy-MM-dd"
-     * @return array dari transaksi yang sesuai dengan rentang tanggal
+     * Get transactions within a date range
+     * @param startDate start date in format "yyyy-MM-dd"
+     * @param endDate end date in format "yyyy-MM-dd"
+     * @return array of transactions within the date range
      *
      * pre: startDate != null && endDate != null
      * pre: isValidDate(startDate) && isValidDate(endDate)
-     * pre: startDate <= endDate (secara kronologis)
+     * pre: startDate <= endDate (chronologically)
      *
      * post: result != null
      */
     public Transaction[] getTransactionsByDateRange(String startDate, String endDate);
 
     /**
-     * Mendapatkan total pendapatan (transaksi dengan amount positif)
-     * @return total pendapatan
+     * Get total income (transactions with positive amount)
+     * @return total income
      *
      * post: result >= 0
      */
     public double getTotalIncome();
 
     /**
-     * Mendapatkan total pengeluaran (transaksi dengan amount negatif)
-     * @return total pengeluaran (nilai positif)
+     * Get total expense (transactions with negative amount)
+     * @return total expense (positive value)
      *
      * post: result >= 0
      */

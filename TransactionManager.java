@@ -3,7 +3,7 @@ import java.util.List;
 import java.time.LocalDate;
 
 /**
- * Implementasi manajemen transaksi
+ * Implementation of transaction management
  * REQUIRED: ICategoryManager (categoryExists)
  */
 public class TransactionManager implements ITransactionManager {
@@ -18,9 +18,9 @@ public class TransactionManager implements ITransactionManager {
     }
 
     /**
-     * Metode untuk koneksi ke komponen CategoryManager
-     * 
-     * @param categoryManager komponen kategori manager
+     * Method to connect to the CategoryManager component
+     *
+     * @param categoryManager category manager component
      */
     public void connectTo(ICategoryManager categoryManager) {
         this.categoryManager = categoryManager;
@@ -96,7 +96,7 @@ public class TransactionManager implements ITransactionManager {
     }
 
     /**
-     * Metode helper untuk validasi format tanggal
+     * Helper method to validate date format
      */
     private boolean isValidDate(String dateStr) {
         try {
@@ -108,7 +108,7 @@ public class TransactionManager implements ITransactionManager {
     }
 
     /**
-     * Memeriksa apakah transaksi dengan ID tertentu ada
+     * Check whether a transaction with a specific ID exists
      */
     private boolean transactionExists(int transactionId) {
         for (Transaction t : transactions) {

@@ -1,7 +1,7 @@
 import java.util.HashMap;
 
 /**
- * Implementasi manajemen anggaran
+ * Budget management implementation
  * REQUIRED: ICategoryManager (categoryExists, getCategoryById)
  * REQUIRED: ITransactionManager (getAllTransactions)
  */
@@ -17,18 +17,18 @@ public class BudgetManager implements IBudgetManager {
     }
 
     /**
-     * Metode untuk koneksi ke komponen CategoryManager
-     * 
-     * @param categoryManager komponen kategori manager
+     * Method to connect to the CategoryManager component
+     *
+     * @param categoryManager category manager component
      */
     public void connectToCategoryManager(ICategoryManager categoryManager) {
         this.categoryManager = categoryManager;
     }
 
     /**
-     * Metode untuk koneksi ke komponen TransactionManager
-     * 
-     * @param transactionManager komponen transaksi manager
+     * Method to connect to the TransactionManager component
+     *
+     * @param transactionManager transaction manager component
      */
     public void connectToTransactionManager(ITransactionManager transactionManager) {
         this.transactionManager = transactionManager;
@@ -36,8 +36,7 @@ public class BudgetManager implements IBudgetManager {
 
     @Override
     public boolean setBudget(int categoryId, double amount, String period) {
-        if (amount <= 0 || period == null || categoryManager == null ||
-                !categoryManager.categoryExists(categoryId)) {
+        if (amount <= 0 || period == null || categoryManager == null || !categoryManager.categoryExists(categoryId)) {
             return false;
         }
 
@@ -73,7 +72,7 @@ public class BudgetManager implements IBudgetManager {
             return 0;
         }
 
-        // Hitung total pengeluaran untuk kategori ini
+        // Calculate total expenses for this category
         double categoryExpense = 0;
         for (Transaction t : transactionManager.getAllTransactions()) {
             if (t.getCategoryId() == categoryId && t.getAmount() < 0) {

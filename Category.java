@@ -1,10 +1,11 @@
 /**
- * Kelas model untuk menyimpan data kategori
+ * Model class for storing category data
  */
+
 public class Category {
     private int id;
     private String name;
-    private String type; // "INCOME" atau "EXPENSE"
+    private String type; // "INCOME" or "EXPENSE"
 
     public Category(int id, String name, String type) {
         this.id = id;

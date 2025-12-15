@@ -1,6 +1,7 @@
 /**
- * Kelas model untuk menyimpan data transaksi
+ * Model class for storing transaction data
  */
+
 public class Transaction {
     private int id;
     private String description;

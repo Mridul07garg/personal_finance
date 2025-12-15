@@ -3,7 +3,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Implementasi generator laporan
+ * Report generator implementation
  * REQUIRED: ITransactionManager (getTransactionsByDateRange)
  * REQUIRED: ICategoryManager (getCategoryById)
  */
@@ -17,18 +17,18 @@ public class ReportGenerator implements IReportGenerator {
     }
 
     /**
-     * Metode untuk koneksi ke komponen TransactionManager
+     * Method to connect to the TransactionManager component
      *
-     * @param transactionManager komponen transaksi manager
+     * @param transactionManager transaction manager component
      */
     public void connectToTransactionManager(ITransactionManager transactionManager) {
         this.transactionManager = transactionManager;
     }
 
     /**
-     * Metode untuk koneksi ke komponen CategoryManager
+     * Method to connect to the CategoryManager component
      *
-     * @param categoryManager komponen kategori manager
+     * @param categoryManager category manager component
      */
     public void connectToCategoryManager(ICategoryManager categoryManager) {
         this.categoryManager = categoryManager;
@@ -39,17 +39,17 @@ public class ReportGenerator implements IReportGenerator {
         if (transactionManager == null || categoryManager == null ||
                 startDate == null || endDate == null ||
                 !isValidDate(startDate) || !isValidDate(endDate)) {
-            return "Tidak dapat membuat laporan.";
+            return "Unable to generate report.";
         }
 
         Transaction[] transactions = transactionManager.getTransactionsByDateRange(startDate, endDate);
 
-        // Map untuk menyimpan total pengeluaran per kategori
+        // Map to store total expenses per category
         Map<Integer, Double> categoryExpenses = new HashMap<>();
 
-        // Hitung total pengeluaran per kategori
+        // Calculate total expenses per category
         for (Transaction t : transactions) {
-            if (t.getAmount() < 0) { // Pengeluaran
+            if (t.getAmount() < 0) { // Expense
                 int categoryId = t.getCategoryId();
                 double expense = Math.abs(t.getAmount());
 
@@ -58,11 +58,11 @@ public class ReportGenerator implements IReportGenerator {
             }
         }
 
-        // Buat laporan
+        // Build report
         StringBuilder report = new StringBuilder();
-        report.append("LAPORAN PENGELUARAN PER KATEGORI\n");
-        report.append("Periode: ").append(startDate).append(" sampai ").append(endDate).append("\n\n");
-        report.append("Kategori | Jumlah Pengeluaran\n");
+        report.append("EXPENSE REPORT BY CATEGORY\n");
+        report.append("Period: ").append(startDate).append(" to ").append(endDate).append("\n\n");
+        report.append("Category | Total Expense\n");
         report.append("------------------------------\n");
 
         double totalExpense = 0;
@@ -93,7 +93,7 @@ public class ReportGenerator implements IReportGenerator {
         if (transactionManager == null || categoryManager == null ||
                 startDate == null || endDate == null ||
                 !isValidDate(startDate) || !isValidDate(endDate)) {
-            return "Tidak dapat membuat laporan.";
+            return "Unable to generate report.";
         }
 
         Transaction[] transactions = transactionManager.getTransactionsByDateRange(startDate, endDate);
@@ -101,40 +101,40 @@ public class ReportGenerator implements IReportGenerator {
         double totalIncome = 0;
         double totalExpense = 0;
 
-        // Hitung total pendapatan dan pengeluaran
+        // Calculate total income and expenses
         for (Transaction t : transactions) {
-            if (t.getAmount() > 0) { // Pendapatan
+            if (t.getAmount() > 0) { // Income
                 totalIncome += t.getAmount();
-            } else { // Pengeluaran
+            } else { // Expense
                 totalExpense += Math.abs(t.getAmount());
             }
         }
 
-        // Buat laporan
+        // Build report
         StringBuilder report = new StringBuilder();
-        report.append("LAPORAN PENDAPATAN VS PENGELUARAN\n");
-        report.append("Periode: ").append(startDate).append(" sampai ").append(endDate).append("\n\n");
+        report.append("INCOME VS EXPENSE REPORT\n");
+        report.append("Period: ").append(startDate).append(" to ").append(endDate).append("\n\n");
 
-        report.append("Total Pendapatan: Rp.").append(String.format("%.0f", totalIncome)).append("\n");
-        report.append("Total Pengeluaran: Rp.").append(String.format("%.0f", totalExpense)).append("\n");
+        report.append("Total Income: Rp.").append(String.format("%.0f", totalIncome)).append("\n");
+        report.append("Total Expense: Rp.").append(String.format("%.0f", totalExpense)).append("\n");
 
         double balance = totalIncome - totalExpense;
-        report.append("Saldo: Rp.").append(String.format("%.0f", balance)).append("\n");
+        report.append("Balance: Rp.").append(String.format("%.0f", balance)).append("\n");
 
         report.append("\nStatus: ");
         if (balance > 0) {
             report.append("SURPLUS");
         } else if (balance < 0) {
-            report.append("DEFISIT");
+            report.append("DEFICIT");
         } else {
-            report.append("SEIMBANG");
+            report.append("BALANCED");
         }
 
         return report.toString();
     }
 
     /**
-     * Metode helper untuk validasi format tanggal
+     * Helper method to validate date format
      */
     private boolean isValidDate(String dateStr) {
         try {

@@ -1,8 +1,9 @@
+
 import java.util.ArrayList;
 
 /**
- * Implementasi manajemen kategori
- * REQUIRED: Tidak ada
+ * Implementation of category management
+ * REQUIRED: None
  */
 public class CategoryManager implements ICategoryManager {
     private ArrayList<Category> categories;
@@ -12,15 +13,15 @@ public class CategoryManager implements ICategoryManager {
         this.categories = new ArrayList<>();
         this.nextId = 1;
 
-        // Inisialisasi dengan beberapa kategori default
-        addCategory("Gaji", "INCOME");
+        // Initialize with some default categories
+        addCategory("Salary", "INCOME");
         addCategory("Bonus", "INCOME");
-        addCategory("Makanan", "EXPENSE");
-        addCategory("Transportasi", "EXPENSE");
-        addCategory("Hiburan", "EXPENSE");
-        addCategory("Belanja", "EXPENSE");
-        addCategory("Pendidikan", "EXPENSE");
-        addCategory("Kesehatan", "EXPENSE");
+        addCategory("Food", "EXPENSE");
+        addCategory("Transportation", "EXPENSE");
+        addCategory("Entertainment", "EXPENSE");
+        addCategory("Shopping", "EXPENSE");
+        addCategory("Education", "EXPENSE");
+        addCategory("Health", "EXPENSE");
     }
 
     @Override
@@ -65,7 +66,7 @@ public class CategoryManager implements ICategoryManager {
     }
 
     /**
-     * Memeriksa apakah kategori dengan nama tertentu sudah ada
+     * Check if a category with the given name already exists
      */
     private boolean categoryNameExists(String name) {
         for (Category c : categories) {

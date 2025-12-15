@@ -1,6 +1,7 @@
 /**
- * Kelas model untuk menyimpan data anggaran
- */
+ * Model class for storing budget data
+*/
+
 public class Budget {
     private int categoryId;
     private double amount;
